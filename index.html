@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz — Rachunek Prawdopodobieństwa</title>
+    <meta name="description" content="Interaktywny quiz z rachunku prawdopodobieństwa z różnymi typami pytań, automatycznym sprawdzaniem i szczegółowymi wyjaśnieniami w zapisie LaTeX.">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <style>
+        :root {
+            --bg: #0b1120;
+            --bg-alt: #0f172a;
+            --surface: rgba(30, 41, 59, 0.78);
+            --surface-solid: #1e293b;
+            --surface-soft: rgba(15, 23, 42, 0.45);
+            --border: rgba(148, 163, 184, 0.2);
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-strong: #0284c7;
+            --accent-2: #a855f7;
+            --success: #22c55e;
+            --success-bg: rgba(34, 197, 94, 0.14);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.14);
+            --warning: #f59e0b;
+            --warning-bg: rgba(245, 158, 11, 0.14);
+            --shadow: 0 18px 45px rgba(2, 6, 23, 0.45);
+            --radius: 16px;
+        }
+
+        [data-theme="light"] {
+            --bg: #f8fafc;
+            --bg-alt: #f1f5f9;
+            --surface: rgba(255, 255, 255, 0.94);
+            --surface-solid: #ffffff;
+            --surface-soft: #f8fafc;
+            --border: rgba(15, 23, 42, 0.12);
+            --text: #0f172a;
+            --text-muted: #475569;
+            --accent: #0284c7;
+            --accent-strong: #0369a1;
+            --accent-2: #7c3aed;
+            --success: #16a34a;
+            --success-bg: rgba(22, 163, 74, 0.11);
+            --danger: #dc2626;
+            --danger-bg: rgba(220, 38, 38, 0.11);
+            --warning: #d97706;
+            --warning-bg: rgba(217, 119, 6, 0.12);
+            --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            background:
+                radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.12), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.12), transparent 38%),
+                var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* Pasek górny */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(11, 17, 32, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        [data-theme="light"] .topbar {
+            background: rgba(248, 250, 252, 0.88);
+        }
+
+        .topbar-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #ffffff;
+            display: grid;
+            place-items: center;
+            font-size: 1.15rem;
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.32);
+        }
+
+        .brand-logo .katex {
+            color: #ffffff;
+            font-size: 1.2rem;
+        }
+
+        .top-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            font-size: 0.85rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pill strong {
+            color: var(--accent);
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 1rem;
+            display: grid;
+            place-items: center;
+            transition: border-color 0.18s ease, transform 0.15s ease;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        /* Kontener główny */
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 28px 20px 64px;
+        }
+
+        .hero-header {
+            margin-bottom: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .hero-header h1 {
+            margin: 0 0 6px 0;
+            font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+            line-height: 1.18;
+            letter-spacing: -0.025em;
+        }
+
+        .hero-header p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.96rem;
+        }
+
+        .shuffle-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .shuffle-toggle input {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent);
+        }
+
+        /* Pasek postępu i nawigator pytań */
+        .progress-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .progress-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.86rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+        }
+
+        .progress-track {
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.22);
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            transition: width 0.3s ease;
+        }
+
+        .q-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .q-dot {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: var(--surface-soft);
+            color: var(--text-muted);
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .q-dot:hover {
+            border-color: var(--accent);
+            color: var(--text);
+        }
+
+        .q-dot.current {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+            color: var(--accent);
+            background: rgba(56, 189, 248, 0.12);
+        }
+
+        .q-dot.answered {
+            border-color: rgba(168, 85, 247, 0.55);
+            background: rgba(168, 85, 247, 0.16);
+            color: var(--text);
+        }
+
+        .q-dot.correct {
+            border-color: var(--success);
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .q-dot.wrong {
+            border-color: var(--danger);
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        /* Karta pytania */
+        .quiz-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 26px;
+            box-shadow: var(--shadow);
+            animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .q-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .badge-type {
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .badge-topic {
+            background: rgba(168, 85, 247, 0.14);
+            color: var(--accent-2);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .badge-ok {
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .badge-err {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .q-title {
+            margin: 0 0 8px 0;
+            font-size: 1.18rem;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .q-hint {
+            margin: 0 0 18px 0;
+            font-size: 0.86rem;
+            color: var(--text-muted);
+        }
+
+        /* Opcje wyboru (single, multi, tf) */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .options-list.tf-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .opt-btn {
+            width: 100%;
+            min-height: 52px;
+            padding: 13px 16px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border);
+            background: var(--surface-soft);
+            color: var(--text);
+            font-size: 0.96rem;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .opt-btn:disabled {
+            cursor: default;
+        }
+
+        .opt-marker {
+            flex-shrink: 0;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 1.5px solid var(--border);
+            display: grid;
+            place-items: center;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            transition: all 0.16s ease;
+        }
+
+        .opt-btn.multi .opt-marker {
+            border-radius: 7px;
+        }
+
+        .opt-btn.selected {
+            border-color: var(--accent);
+            background: rgba(56, 189, 248, 0.14);
+        }
+
+        .opt-btn.selected .opt-marker {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #0b1120;
+        }
+
+        [data-theme="light"] .opt-btn.selected .opt-marker {
+            color: #ffffff;
+        }
+
+        .opt-btn.state-correct {
+            border-color: var(--success);
+            background: var(--success-bg);
+        }
+
+        .opt-btn.state-correct .opt-marker {
+            background: var(--success);
+            border-color: var(--success);
+            color: #ffffff;
+        }
+
+        .opt-btn.state-missed {
+            border: 1.5px dashed var(--success);
+            background: rgba(34, 197, 94, 0.07);
+        }
+
+        .opt-btn.state-wrong {
+            border-color: var(--danger);
+            background: var(--danger-bg);
+        }
+
+        .opt-btn.state-wrong .opt-marker {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #ffffff;
+        }
+
+        /* Pole numeryczne */
+        .num-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .num-input {
+            width: 240px;
+            max-width: 100%;
+            min-height: 48px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border);
+            background: var(--surface-soft);
+            color: var(--text);
+            font-size: 1.05rem;
+            font-weight: 700;
+            outline: none;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .num-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        .num-input.state-correct {
+            border-color: var(--success);
+            background: var(--success-bg);
+        }
+
+        .num-input.state-wrong {
+            border-color: var(--danger);
+            background: var(--danger-bg);
+        }
+
+        .num-format-note {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+
+        /* Dopasowanie par (Matching z pełnym KaTeX) */
+        .match-board {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .match-col-title {
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .match-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .match-item {
+            min-height: 52px;
+            padding: 10px 14px;
+            border-radius: 11px;
+            border: 1.5px solid var(--border);
+            background: var(--surface-soft);
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            text-align: left;
+            font-size: 0.94rem;
+            transition: all 0.15s ease;
+        }
+
+        .match-item:hover:not(:disabled) {
+            border-color: var(--accent);
+        }
+
+        .match-item.active-select {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+            background: rgba(56, 189, 248, 0.12);
+        }
+
+        .match-tag {
+            flex-shrink: 0;
+            min-width: 26px;
+            height: 26px;
+            padding: 0 7px;
+            border-radius: 7px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            display: inline-grid;
+            place-items: center;
+            background: rgba(148, 163, 184, 0.18);
+            color: var(--text-muted);
+        }
+
+        .pair-0 { border-color: #38bdf8; }
+        .pair-0 .match-tag { background: #38bdf8; color: #0b1120; }
+        .pair-1 { border-color: #a855f7; }
+        .pair-1 .match-tag { background: #a855f7; color: #ffffff; }
+        .pair-2 { border-color: #f59e0b; }
+        .pair-2 .match-tag { background: #f59e0b; color: #0b1120; }
+        .pair-3 { border-color: #10b981; }
+        .pair-3 .match-tag { background: #10b981; color: #0b1120; }
+
+        .match-item.state-correct {
+            border-color: var(--success) !important;
+            background: var(--success-bg);
+        }
+
+        .match-item.state-wrong {
+            border-color: var(--danger) !important;
+            background: var(--danger-bg);
+        }
+
+        /* Wyjaśnienie odpowiedzi */
+        .explanation {
+            margin-top: 20px;
+            padding: 16px 18px;
+            border-radius: 12px;
+            border-left: 4px solid var(--accent);
+            background: rgba(56, 189, 248, 0.09);
+            font-size: 0.93rem;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .explanation.ok {
+            border-left-color: var(--success);
+            background: var(--success-bg);
+        }
+
+        .explanation.err {
+            border-left-color: var(--danger);
+            background: var(--danger-bg);
+        }
+
+        .explanation-title {
+            font-weight: 800;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .explanation p {
+            margin: 0;
+        }
+
+        /* Przyciski sterujące */
+        .actions-bar {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .actions-left,
+        .actions-right {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 44px;
+            padding: 10px 18px;
+            border-radius: 11px;
+            border: 1px solid transparent;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease, opacity 0.18s ease;
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-strong), var(--accent-2));
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(56, 189, 248, 0.26);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            filter: brightness(1.08);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #ffffff;
+        }
+
+        .btn-outline {
+            background: var(--surface-soft);
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-sm {
+            min-height: 36px;
+            padding: 6px 12px;
+            font-size: 0.83rem;
+        }
+
+        /* Ekran wyników */
+        .hidden {
+            display: none !important;
+        }
+
+        .summary-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 28px;
+            align-items: center;
+        }
+
+        .ring-wrap {
+            position: relative;
+            width: 170px;
+            height: 170px;
+            margin: 0 auto;
+        }
+
+        .ring-wrap svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .ring-bg {
+            fill: none;
+            stroke: rgba(148, 163, 184, 0.2);
+            stroke-width: 12;
+        }
+
+        .ring-fg {
+            fill: none;
+            stroke: url(#scoreGrad);
+            stroke-width: 12;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.8s ease;
+        }
+
+        .ring-label {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ring-pct {
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ring-sub {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin: 16px 0 20px;
+        }
+
+        .stat-box {
+            padding: 12px 14px;
+            border-radius: 11px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+        }
+
+        .stat-box .lbl {
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        .stat-box .val {
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin-top: 2px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Przegląd wszystkich odpowiedzi na końcu */
+        .review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .review-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .review-item.ok {
+            border-left: 4px solid var(--success);
+        }
+
+        .review-item.err {
+            border-left: 4px solid var(--danger);
+        }
+
+        .review-head {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .review-q {
+            font-weight: 700;
+            margin: 0 0 10px 0;
+        }
+
+        .review-answers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 0.88rem;
+        }
+
+        .ans-box {
+            padding: 9px 12px;
+            border-radius: 9px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+        }
+
+        .ans-box span {
+            display: block;
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .review-exp {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        @media (max-width: 720px) {
+            .quiz-card,
+            .summary-card {
+                padding: 18px;
+            }
+
+            .summary-card {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .summary-stats,
+            .review-answers,
+            .match-board,
+            .options-list.tf-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .actions-left,
+            .actions-right {
+                width: 100%;
+            }
+
+            .actions-left .btn,
+            .actions-right .btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <span class="brand-logo">$\mathbb{P}$</span>
+                <span>Quiz Stochastyczny</span>
+            </div>
+
+            <div class="top-meta">
+                <div class="pill">Wynik: <strong id="liveScore">0 / 12</strong></div>
+                <div class="pill">Czas: <strong id="timerDisplay">00:00</strong></div>
+                <button type="button" class="icon-btn" id="restartTopBtn" title="Rozpocznij test od nowa" aria-label="Rozpocznij test od nowa">↺</button>
+                <button type="button" class="icon-btn" id="themeToggle" title="Przełącz motyw" aria-label="Przełącz motyw">☀️</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="hero-header">
+            <div>
+                <h1>Test wiedzy z rachunku prawdopodobieństwa</h1>
+                <p>12 pytań o zróżnicowanej formie: wybór pojedynczy, wielokrotny, Prawda/Fałsz, obliczenia i dopasowania.</p>
+            </div>
+            <label class="shuffle-toggle">
+                <input type="checkbox" id="shuffleCheck">
+                <span>Losowa kolejność przy restarcie</span>
+            </label>
+        </div>
+
+        <!-- WIDOK AKTYWNEGO QUIZU -->
+        <div id="quizView">
+            <div class="progress-panel">
+                <div class="progress-top">
+                    <span id="progressText">Pytanie 1 z 12</span>
+                    <span id="checkedCountText">Sprawdzone: 0 / 12</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="q-nav" id="qNav" aria-label="Nawigacja po pytaniach"></div>
+            </div>
+
+            <article class="quiz-card" id="questionCard"></article>
+        </div>
+
+        <!-- WIDOK PODSUMOWANIA -->
+        <section id="summaryView" class="hidden" aria-live="polite">
+            <div class="summary-card">
+                <div class="ring-wrap">
+                    <svg viewBox="0 0 160 160">
+                        <defs>
+                            <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#38bdf8" />
+                                <stop offset="100%" stop-color="#a855f7" />
+                            </linearGradient>
+                        </defs>
+                        <circle class="ring-bg" cx="80" cy="80" r="66"></circle>
+                        <circle class="ring-fg" id="scoreRing" cx="80" cy="80" r="66" stroke-dasharray="414.69" stroke-dashoffset="414.69"></circle>
+                    </svg>
+                    <div class="ring-label">
+                        <span class="ring-pct" id="summaryPct">0%</span>
+                        <span class="ring-sub" id="summaryRatio">0 / 12</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 id="summaryTitle" style="margin: 0 0 6px 0;">Podsumowanie testu</h2>
+                    <p id="summarySubtitle" style="margin: 0; color: var(--text-muted);"></p>
+
+                    <div class="summary-stats">
+                        <div class="stat-box">
+                            <div class="lbl">Poprawne</div>
+                            <div class="val" id="sumCorrect" style="color: var(--success);">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="lbl">Błędne / puste</div>
+                            <div class="val" id="sumWrong" style="color: var(--danger);">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="lbl">Czas rozwiązania</div>
+                            <div class="val" id="sumTime">00:00</div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                        <button type="button" class="btn btn-primary" id="restartSummaryBtn">Rozpocznij test od nowa</button>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin: 0 0 14px 0; font-size: 1.15rem;">Szczegółowy przegląd odpowiedzi i wyjaśnień</h3>
+            <div class="review-list" id="reviewList"></div>
+        </section>
+    </main>
+
+    <script>
+        /* =========================================================
+           BAZA 12 PYTAŃ Z RACHUNKU PRAWDOPODOBIEŃSTWA (5 TYPÓW)
+           ========================================================= */
+        const QUESTION_BANK = [
+            {
+                id: 1,
+                type: "single",
+                topic: "Aksjomaty",
+                prompt: "Niech $A, B \\in \\mathcal{F}$ będą zdarzeniami takimi, że $\\mathbb{P}(A) = 0{,}5$, $\\mathbb{P}(B) = 0{,}4$ oraz $\\mathbb{P}(A \\cup B) = 0{,}7$. Ile wynosi $\\mathbb{P}(A \\cap B)$?",
+                options: ["$0{,}1$", "$0{,}2$", "$0{,}3$", "$0{,}9$"],
+                correct: 1,
+                explanation: "Ze wzoru włączeń i wyłączeń $\\mathbb{P}(A \\cup B) = \\mathbb{P}(A) + \\mathbb{P}(B) - \\mathbb{P}(A \\cap B)$ otrzymujemy $\\mathbb{P}(A \\cap B) = 0{,}5 + 0{,}4 - 0{,}7 = 0{,}2$."
+            },
+            {
+                id: 2,
+                type: "tf",
+                topic: "Niezależność",
+                prompt: "Oceń prawdziwość zdania: dwa zdarzenia $A$ i $B$ o dodatnich prawdopodobieństwach ($\\mathbb{P}(A) > 0$, $\\mathbb{P}(B) > 0$), które są rozłączne ($A \\cap B = \\varnothing$), są zawsze niezależne.",
+                options: ["Prawda", "Fałsz"],
+                correct: 1,
+                explanation: "Zdanie jest fałszywe. Jeśli $A \\cap B = \\varnothing$, to $\\mathbb{P}(A \\cap B) = 0$, natomiast $\\mathbb{P}(A)\\,\\mathbb{P}(B) > 0$. Warunek niezależności $\\mathbb{P}(A \\cap B) = \\mathbb{P}(A)\\,\\mathbb{P}(B)$ nie może być zatem spełniony — zdarzenia rozłączne o dodatnich prawdopodobieństwach są silnie zależne."
+            },
+            {
+                id: 3,
+                type: "multi",
+                topic: "Dystrybuanta",
+                prompt: "Które z poniższych własności spełnia każda dystrybuanta $F_X(x) = \\mathbb{P}(X \\le x)$ zmiennej losowej $X$?",
+                hint: "Zaznacz wszystkie poprawne odpowiedzi.",
+                options: [
+                    "Jest funkcją niemalejącą na $\\mathbb{R}$.",
+                    "Spełnia warunki graniczne $\\lim_{x \\to -\\infty} F_X(x) = 0$ oraz $\\lim_{x \\to +\\infty} F_X(x) = 1$.",
+                    "Jest zawsze funkcją ciągłą na całym $\\mathbb{R}$.",
+                    "Jest funkcją prawostronnie ciągłą w każdym punkcie $x \\in \\mathbb{R}$."
+                ],
+                correct: [0, 1, 3],
+                explanation: "Każda dystrybuanta zdefiniowana jako $\\mathbb{P}(X \\le x)$ jest niemalejąca, prawostronnie ciągła oraz dąży do $0$ w $-\\infty$ i do $1$ w $+\\infty$. Nie musi być jednak ciągła — zmienne dyskretne mają punkty skokowe o wysokości $\\mathbb{P}(X = x)$."
+            },
+            {
+                id: 4,
+                type: "numeric",
+                topic: "Rozkład dwumianowy",
+                prompt: "Rzucamy $n = 20$ razy niesymetryczną monetą, dla której prawdopodobieństwo wyrzucenia orła wynosi $p = 0{,}35$. Niech $X \\sim \\mathrm{Bin}(20, 0{,}35)$ oznacza liczbę orłów. Oblicz wartość oczekiwaną $\\mathbb{E}[X]$.",
+                placeholder: "np. 7",
+                correctValue: 7,
+                tolerance: 0.001,
+                correctDisplay: "$7$",
+                explanation: "Dla zmiennej o rozkładzie dwumianowym $X \\sim \\mathrm{Bin}(n, p)$ wartość oczekiwana wynosi $\\mathbb{E}[X] = np = 20 \\cdot 0{,}35 = 7$."
+            },
+            {
+                id: 5,
+                type: "single",
+                topic: "Twierdzenie Bayesa",
+                prompt: "W pudełku są dwie monety: symetryczna ($p = \\frac{1}{2}$) oraz dwustronna z samymi orłami ($p = 1$). Losujemy z równym prawdopodobieństwem jedną monetę i rzucamy nią raz. Wypadł orzeł. Jakie jest prawdopodobieństwo, że wylosowano monetę dwustronną?",
+                options: ["$\\frac{1}{3}$", "$\\frac{1}{2}$", "$\\frac{2}{3}$", "$\\frac{3}{4}$"],
+                correct: 2,
+                explanation: "Niech $D$ oznacza wybór monety dwustronnej, a $O$ wypadnięcie orła. Z twierdzenia o prawdopodobieństwie całkowitym $\\mathbb{P}(O) = \\frac{1}{2} \\cdot 1 + \\frac{1}{2} \\cdot \\frac{1}{2} = \\frac{3}{4}$. Ze wzoru Bayesa $\\mathbb{P}(D \\mid O) = \\frac{\\mathbb{P}(O \\mid D)\\,\\mathbb{P}(D)}{\\mathbb{P}(O)} = \\frac{1/2}{3/4} = \\frac{2}{3}$."
+            },
+            {
+                id: 6,
+                type: "match",
+                topic: "Wariancja rozkładów",
+                prompt: "Dopasuj każdy rozkład prawdopodobieństwa do odpowiadającego mu wzoru na wariancję $\\operatorname{Var}(X)$.",
+                hint: "Kliknij rozkład po lewej stronie, a następnie odpowiadający mu wzór po prawej.",
+                pairs: [
+                    { id: "bin", left: "Dwumianowy $\\mathrm{Bin}(n, p)$", right: "$np(1-p)$" },
+                    { id: "pois", left: "Poissona $\\mathrm{Pois}(\\lambda)$", right: "$\\lambda$" },
+                    { id: "exp", left: "Wykładniczy $\\mathrm{Exp}(\\lambda)$", right: "$\\dfrac{1}{\\lambda^2}$" },
+                    { id: "unif", left: "Jednostajny $\\mathcal{U}(a, b)$", right: "$\\dfrac{(b-a)^2}{12}$" }
+                ],
+                explanation: "Poprawne pary: $\\operatorname{Var}(\\mathrm{Bin}(n, p)) = np(1-p)$, $\\operatorname{Var}(\\mathrm{Pois}(\\lambda)) = \\lambda$, $\\operatorname{Var}(\\mathrm{Exp}(\\lambda)) = \\frac{1}{\\lambda^2}$ oraz $\\operatorname{Var}(\\mathcal{U}(a, b)) = \\frac{(b-a)^2}{12}$."
+            },
+            {
+                id: 7,
+                type: "tf",
+                topic: "Kowariancja",
+                prompt: "Oceń prawdziwość zdania: jeśli kowariancja dwóch zmiennych losowych wynosi zero ($\\operatorname{Cov}(X, Y) = 0$), to zmienne $X$ i $Y$ muszą być niezależne.",
+                options: ["Prawda", "Fałsz"],
+                correct: 1,
+                explanation: "Zdanie jest fałszywe. Niezależność implikuje $\\operatorname{Cov}(X, Y) = 0$, ale implikacja odwrotna nie zachodzi. Klasyczny kontrprzykład: $X \\sim \\mathcal{N}(0, 1)$ oraz $Y = X^2$ są w pełni zależne funkcyjnie, mimo że $\\operatorname{Cov}(X, X^2) = \\mathbb{E}[X^3] - \\mathbb{E}[X]\\mathbb{E}[X^2] = 0$."
+            },
+            {
+                id: 8,
+                type: "numeric",
+                topic: "Własności wariancji",
+                prompt: "Niech $X$ i $Y$ będą niezależnymi zmiennymi losowymi takimi, że $\\operatorname{Var}(X) = 4$ oraz $\\operatorname{Var}(Y) = 9$. Oblicz $\\operatorname{Var}(2X - Y)$.",
+                placeholder: "np. 25",
+                correctValue: 25,
+                tolerance: 0.001,
+                correctDisplay: "$25$",
+                explanation: "Dla niezależnych zmiennych losowych $\\operatorname{Var}(aX + bY) = a^2\\operatorname{Var}(X) + b^2\\operatorname{Var}(Y)$. Zatem $\\operatorname{Var}(2X - Y) = 2^2 \\cdot 4 + (-1)^2 \\cdot 9 = 16 + 9 = 25$ (wariancji nie odejmujemy)."
+            },
+            {
+                id: 9,
+                type: "multi",
+                topic: "Rozkład normalny",
+                prompt: "Niech $X \\sim \\mathcal{N}(\\mu, \\sigma^2)$ dla $\\sigma > 0$. Które z poniższych stwierdzeń są prawdziwe?",
+                hint: "Zaznacz wszystkie poprawne odpowiedzi.",
+                options: [
+                    "Zmienna $Z = \\frac{X - \\mu}{\\sigma}$ ma standardowy rozkład normalny $\\mathcal{N}(0, 1)$.",
+                    "Gęstość $f_X(x)$ jest symetryczna względem prostej $x = \\mu$.",
+                    "Około $95{,}4\\%$ masy prawdopodobieństwa leży w przedziale $[\\mu - 2\\sigma, \\mu + 2\\sigma]$.",
+                    "Wartość gęstości w punkcie maksymalnym spełnia zawsze warunek $f_X(\\mu) \\le 1$."
+                ],
+                correct: [0, 1, 2],
+                explanation: "Standaryzacja, symetria i reguła $2\\sigma$ są prawdziwe. Ostatnie zdanie jest fałszywe: gęstość prawdopodobieństwa może przekraczać $1$ (jedynie całka z niej musi wynosić $1$). Dla $\\sigma < \\frac{1}{\\sqrt{2\\pi}} \\approx 0{,}399$ mamy $f_X(\\mu) = \\frac{1}{\\sigma\\sqrt{2\\pi}} > 1$."
+            },
+            {
+                id: 10,
+                type: "single",
+                topic: "Brak pamięci",
+                prompt: "Który z poniższych ciągłych rozkładów prawdopodobieństwa spełnia własność braku pamięci $\\mathbb{P}(X > s + t \\mid X > s) = \\mathbb{P}(X > t)$ dla wszystkich $s, t \\ge 0$?",
+                options: [
+                    "Rozkład normalny $\\mathcal{N}(0, 1)$",
+                    "Rozkład wykładniczy $\\mathrm{Exp}(\\lambda)$",
+                    "Rozkład jednostajny $\\mathcal{U}(0, 1)$",
+                    "Rozkład Cauchy'ego"
+                ],
+                correct: 1,
+                explanation: "Jedynym ciągłym rozkładem na $[0, \\infty)$ o własności braku pamięci jest rozkład wykładniczy $\\mathrm{Exp}(\\lambda)$, gdyż $\\mathbb{P}(X > s + t \\mid X > s) = \\frac{e^{-\\lambda(s+t)}}{e^{-\\lambda s}} = e^{-\\lambda t} = \\mathbb{P}(X > t)$."
+            },
+            {
+                id: 11,
+                type: "numeric",
+                topic: "Prawdopodobieństwo klasyczne",
+                prompt: "Rzucamy dwiema symetrycznymi, sześciennymi kostkami do gry. Jakie jest prawdopodobieństwo, że suma wyrzuconych oczek będzie podzielna przez $4$? Podaj wynik jako ułamek (np. 1/4) lub liczbę dziesiętną.",
+                placeholder: "np. 0,25 lub 1/4",
+                correctValue: 0.25,
+                tolerance: 0.001,
+                correctDisplay: "$\\frac{1}{4} = 0{,}25$",
+                explanation: "Mamy $|\\Omega| = 36$ równoprawdopodobnych par. Sumy podzielne przez $4$ to: $4$ (3 pary: $(1,3),(2,2),(3,1)$), $8$ (5 par: $(2,6),(3,5),(4,4),(5,3),(6,2)$) oraz $12$ (1 para: $(6,6)$). Łącznie daje to $9$ wyników sprzyjających, czyli $\\frac{9}{36} = \\frac{1}{4} = 0{,}25$."
+            },
+            {
+                id: 12,
+                type: "single",
+                topic: "Twierdzenia graniczne",
+                prompt: "Niech $X_1, X_2, \\dots$ będą niezależnymi zmiennymi losowymi o tym samym rozkładzie ze skończoną średnią $\\mu$ i dodatnią wariancją $\\sigma^2$. Zgodnie z Centralnym Twierdzeniem Granicznym, do rozkładu $\\mathcal{N}(0, 1)$ zbiega według rozkładu ciąg:",
+                options: [
+                    "$\\dfrac{1}{n} \\sum_{i=1}^{n} X_i$",
+                    "$\\dfrac{\\sum_{i=1}^{n} X_i - n\\mu}{\\sigma \\sqrt{n}}$",
+                    "$\\dfrac{\\sum_{i=1}^{n} X_i - n\\mu}{\\sigma n}$",
+                    "$\\sum_{i=1}^{n} (X_i - \\mu)$"
+                ],
+                correct: 1,
+                explanation: "Ponieważ $\\mathbb{E}[\\sum_{i=1}^n X_i] = n\\mu$ oraz $\\operatorname{Var}(\\sum_{i=1}^n X_i) = n\\sigma^2$, właściwa standaryzacja wymaga podzielenia scentrowanej sumy przez odchylenie standardowe $\\sigma\\sqrt{n}$. Średnia arytmetyczna zbiega natomiast do stałej $\\mu$ (Prawo Wielkich Liczb)."
+            }
+        ];
+
+        const TYPE_LABELS = {
+            single: "Jednokrotny wybór",
+            multi: "Wielokrotny wybór",
+            tf: "Prawda / Fałsz",
+            numeric: "Zadanie obliczeniowe",
+            match: "Dopasowanie par"
+        };
+
+        /* =========================================================
+           STAN APLIKACJI I NARZĘDZIA POMOCNICZE
+           ========================================================= */
+        const KATEX_OPTS = {
+            delimiters: [
+                { left: "$$", right: "$$", display: true },
+                { left: "$", right: "$", display: false },
+                { left: "\\[", right: "\\]", display: true },
+                { left: "\\(", right: "\\)", display: false }
+            ],
+            throwOnError: false
+        };
+
+        function renderMath(el = document.body) {
+            if (window.renderMathInElement && el) {
+                window.renderMathInElement(el, KATEX_OPTS);
+            }
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function parseMathNumber(raw) {
+            if (typeof raw !== "string") return NaN;
+            const s = raw.trim().replace(/\s+/g, "").replace(/,/g, ".");
+            if (!s) return NaN;
+            if (s.endsWith("%")) {
+                const v = Number(s.slice(0, -1));
+                return Number.isFinite(v) ? v / 100 : NaN;
+            }
+            if (s.includes("/")) {
+                const parts = s.split("/");
+                if (parts.length !== 2) return NaN;
+                const num = Number(parts[0]);
+                const den = Number(parts[1]);
+                if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) return NaN;
+                return num / den;
+            }
+            const v = Number(s);
+            return Number.isFinite(v) ? v : NaN;
+        }
+
+        function formatTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, "0");
+            const s = String(sec % 60).padStart(2, "0");
+            return `${m}:${s}`;
+        }
+
+        let questions = [];
+        let currentIdx = 0;
+        let userAnswers = {};     // id -> odpowiedź użytkownika
+        let checkedState = {};    // id -> boolean (czy sprawdzono)
+        let evalResults = {};     // id -> boolean (czy poprawne)
+        let matchRightOrders = {}; // id -> wymieszana kolejność prawej kolumny
+        let selectedMatchLeft = null;
+        let elapsedSeconds = 0;
+        let timerInterval = null;
+        let isFinished = false;
+
+        const quizView = document.getElementById("quizView");
+        const summaryView = document.getElementById("summaryView");
+        const questionCard = document.getElementById("questionCard");
+        const qNav = document.getElementById("qNav");
+        const liveScoreEl = document.getElementById("liveScore");
+        const timerDisplay = document.getElementById("timerDisplay");
+        const progressText = document.getElementById("progressText");
+        const checkedCountText = document.getElementById("checkedCountText");
+        const progressFill = document.getElementById("progressFill");
+        const shuffleCheck = document.getElementById("shuffleCheck");
+
+        /* =========================================================
+           LOGIKA OCENIANIA ODPOWIEDZI
+           ========================================================= */
+        function hasAnswer(q) {
+            const ans = userAnswers[q.id];
+            if (q.type === "single" || q.type === "tf") {
+                return typeof ans === "number";
+            }
+            if (q.type === "multi") {
+                return Array.isArray(ans) && ans.length > 0;
+            }
+            if (q.type === "numeric") {
+                return typeof ans === "string" && ans.trim().length > 0;
+            }
+            if (q.type === "match") {
+                return ans && Object.keys(ans).length === q.pairs.length;
+            }
+            return false;
+        }
+
+        function evaluateQuestion(q) {
+            const ans = userAnswers[q.id];
+            if (q.type === "single" || q.type === "tf") {
+                return ans === q.correct;
+            }
+            if (q.type === "multi") {
+                if (!Array.isArray(ans)) return false;
+                const sortedA = [...ans].sort((a, b) => a - b);
+                const sortedC = [...q.correct].sort((a, b) => a - b);
+                return sortedA.length === sortedC.length && sortedA.every((v, i) => v === sortedC[i]);
+            }
+            if (q.type === "numeric") {
+                const val = parseMathNumber(ans || "");
+                return Number.isFinite(val) && Math.abs(val - q.correctValue) <= q.tolerance;
+            }
+            if (q.type === "match") {
+                if (!ans) return false;
+                return q.pairs.every((p, idx) => ans[idx] === p.id);
+            }
+            return false;
+        }
+
+        function getScore() {
+            return questions.reduce((acc, q) => acc + (evalResults[q.id] ? 1 : 0), 0);
+        }
+
+        function getCheckedCount() {
+            return questions.reduce((acc, q) => acc + (checkedState[q.id] ? 1 : 0), 0);
+        }
+
+        /* =========================================================
+           RENDEROWANIE NAWIGACJI I AKTUALNEGO PYTANIA
+           ========================================================= */
+        function updateHeaderAndNav() {
+            const total = questions.length;
+            const checked = getCheckedCount();
+            const score = getScore();
+
+            liveScoreEl.textContent = `${score} / ${total}`;
+            progressText.textContent = `Pytanie ${currentIdx + 1} z ${total}`;
+            checkedCountText.textContent = `Sprawdzone: ${checked} / ${total}`;
+            progressFill.style.width = `${(checked / total) * 100}%`;
+
+            qNav.innerHTML = "";
+            questions.forEach((q, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "q-dot";
+                btn.textContent = String(idx + 1);
+                btn.setAttribute("aria-label", `Przejdź do pytania ${idx + 1}`);
+
+                if (idx === currentIdx) btn.classList.add("current");
+                if (checkedState[q.id]) {
+                    btn.classList.add(evalResults[q.id] ? "correct" : "wrong");
+                } else if (hasAnswer(q)) {
+                    btn.classList.add("answered");
+                }
+
+                btn.addEventListener("click", () => {
+                    currentIdx = idx;
+                    selectedMatchLeft = null;
+                    renderCurrentQuestion();
+                });
+                qNav.appendChild(btn);
+            });
+        }
+
+        function renderCurrentQuestion() {
+            const q = questions[currentIdx];
+            const isChecked = Boolean(checkedState[q.id]);
+            const isCorrect = Boolean(evalResults[q.id]);
+
+            updateHeaderAndNav();
+
+            let bodyHtml = "";
+
+            if (q.type === "single" || q.type === "tf") {
+                const chosen = userAnswers[q.id];
+                const letters = ["A", "B", "C", "D"];
+                const listCls = q.type === "tf" ? "options-list tf-grid" : "options-list";
+
+                bodyHtml = `<div class="${listCls}">` + q.options.map((opt, idx) => {
+                    let cls = "opt-btn";
+                    let marker = q.type === "tf" ? (idx === 0 ? "P" : "F") : letters[idx];
+
+                    if (isChecked) {
+                        if (idx === q.correct) {
+                            cls += " state-correct";
+                            marker = "✓";
+                        } else if (idx === chosen) {
+                            cls += " state-wrong";
+                            marker = "✕";
+                        }
+                    } else if (idx === chosen) {
+                        cls += " selected";
+                    }
+
+                    return `
+                        <button type="button" class="${cls}" data-opt="${idx}" ${isChecked ? "disabled" : ""}>
+                            <span class="opt-marker">${marker}</span>
+                            <span>${opt}</span>
+                        </button>
+                    `;
+                }).join("") + `</div>`;
+            } else if (q.type === "multi") {
+                const chosen = Array.isArray(userAnswers[q.id]) ? userAnswers[q.id] : [];
+                bodyHtml = `<div class="options-list">` + q.options.map((opt, idx) => {
+                    const isSel = chosen.includes(idx);
+                    const isRightOpt = q.correct.includes(idx);
+                    let cls = "opt-btn multi";
+                    let marker = isSel ? "✓" : "";
+
+                    if (isChecked) {
+                        if (isSel && isRightOpt) {
+                            cls += " state-correct";
+                            marker = "✓";
+                        } else if (isSel && !isRightOpt) {
+                            cls += " state-wrong";
+                            marker = "✕";
+                        } else if (!isSel && isRightOpt) {
+                            cls += " state-missed";
+                            marker = "✓";
+                        }
+                    } else if (isSel) {
+                        cls += " selected";
+                    }
+
+                    return `
+                        <button type="button" class="${cls}" data-opt="${idx}" ${isChecked ? "disabled" : ""}>
+                            <span class="opt-marker">${marker}</span>
+                            <span>${opt}</span>
+                        </button>
+                    `;
+                }).join("") + `</div>`;
+            } else if (q.type === "numeric") {
+                const val = userAnswers[q.id] ?? "";
+                const stateCls = isChecked ? (isCorrect ? "state-correct" : "state-wrong") : "";
+                bodyHtml = `
+                    <div class="num-wrap">
+                        <input
+                            type="text"
+                            inputmode="decimal"
+                            class="num-input ${stateCls}"
+                            id="numericInput"
+                            value="${String(val).replace(/"/g, "&quot;")}"
+                            placeholder="${q.placeholder || "Wpisz wynik"}"
+                            autocomplete="off"
+                            ${isChecked ? "disabled" : ""}
+                        >
+                        <span class="num-format-note">Akceptowane formaty: liczba dziesiętna (kropka lub przecinek) lub ułamek zwykły, np. <code>1/4</code>.</span>
+                    </div>
+                `;
+            } else if (q.type === "match") {
+                const mapping = userAnswers[q.id] || {};
+                const rightItems = matchRightOrders[q.id];
+
+                // Odwrotne mapowanie rightId -> leftIdx (dla etykiet kolorów)
+                const rightToLeft = {};
+                Object.entries(mapping).forEach(([lIdx, rId]) => {
+                    rightToLeft[rId] = Number(lIdx);
+                });
+
+                const leftHtml = q.pairs.map((p, idx) => {
+                    const pairedRightId = mapping[idx];
+                    const isPaired = Boolean(pairedRightId);
+                    let cls = "match-item";
+                    if (!isChecked && selectedMatchLeft === idx) cls += " active-select";
+                    if (isPaired) cls += ` pair-${idx}`;
+                    if (isChecked) {
+                        cls += pairedRightId === p.id ? " state-correct" : " state-wrong";
+                    }
+                    return `
+                        <button type="button" class="${cls}" data-match-left="${idx}" ${isChecked ? "disabled" : ""}>
+                            <span>${p.left}</span>
+                            <span class="match-tag">${idx + 1}</span>
+                        </button>
+                    `;
+                }).join("");
+
+                const rightHtml = rightItems.map((item) => {
+                    const assignedLeft = rightToLeft[item.id];
+                    const isPaired = typeof assignedLeft === "number";
+                    let cls = "match-item";
+                    if (isPaired) cls += ` pair-${assignedLeft}`;
+                    if (isChecked && isPaired) {
+                        const expectedId = q.pairs[assignedLeft].id;
+                        cls += expectedId === item.id ? " state-correct" : " state-wrong";
+                    }
+                    return `
+                        <button type="button" class="${cls}" data-match-right="${item.id}" ${isChecked ? "disabled" : ""}>
+                            <span>${item.right}</span>
+                            <span class="match-tag">${isPaired ? assignedLeft + 1 : "?"}</span>
+                        </button>
+                    `;
+                }).join("");
+
+                bodyHtml = `
+                    <div class="match-board">
+                        <div>
+                            <div class="match-col-title">Rozkład</div>
+                            <div class="match-list">${leftHtml}</div>
+                        </div>
+                        <div>
+                            <div class="match-col-title">Wariancja $\\operatorname{Var}(X)$</div>
+                            <div class="match-list">${rightHtml}</div>
+                        </div>
+                    </div>
+                    ${!isChecked ? `<div style="margin-top: 10px;"><button type="button" class="btn btn-outline btn-sm" id="clearMatchBtn">Wyczyść dopasowania</button></div>` : ""}
+                `;
+            }
+
+            let explanationHtml = "";
+            if (isChecked) {
+                const statusTitle = isCorrect ? "✓ Poprawna odpowiedź!" : "✕ Błędna odpowiedź";
+                const extraNumeric = (!isCorrect && q.type === "numeric")
+                    ? ` Poprawny wynik to ${q.correctDisplay}. `
+                    : "";
+                explanationHtml = `
+                    <div class="explanation ${isCorrect ? "ok" : "err"}">
+                        <div class="explanation-title">${statusTitle}</div>
+                        <p>${extraNumeric}${q.explanation}</p>
+                    </div>
+                `;
+            }
+
+            const isLast = currentIdx === questions.length - 1;
+            const allChecked = getCheckedCount() === questions.length;
+
+            questionCard.innerHTML = `
+                <div class="q-meta">
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        <span class="badge badge-type">${TYPE_LABELS[q.type]}</span>
+                        <span class="badge badge-topic">${q.topic}</span>
+                    </div>
+                    ${isChecked ? `<span class="badge ${isCorrect ? "badge-ok" : "badge-err"}">${isCorrect ? "+1 pkt" : "0 pkt"}</span>` : ""}
+                </div>
+
+                <h2 class="q-title">${currentIdx + 1}. ${q.prompt}</h2>
+                ${q.hint ? `<p class="q-hint">${q.hint}</p>` : `<div style="height: 8px;"></div>`}
+
+                ${bodyHtml}
+                ${explanationHtml}
+
+                <div class="actions-bar">
+                    <div class="actions-left">
+                        <button type="button" class="btn btn-outline" id="prevBtn" ${currentIdx === 0 ? "disabled" : ""}>← Poprzednie</button>
+                        ${!isLast ? `<button type="button" class="btn btn-outline" id="nextBtn">Następne →</button>` : ""}
+                    </div>
+                    <div class="actions-right">
+                        ${!isChecked ? `<button type="button" class="btn btn-primary" id="checkBtn" ${hasAnswer(q) ? "" : "disabled"}>Sprawdź odpowiedź</button>` : ""}
+                        ${(allChecked || isLast) ? `<button type="button" class="btn btn-success" id="finishBtn">${allChecked ? "Zobacz podsumowanie" : "Zakończ i sprawdź cały test"}</button>` : ""}
+                    </div>
+                </div>
+            `;
+
+            bindQuestionEvents(q, isChecked);
+            renderMath(questionCard);
+        }
+
+        function bindQuestionEvents(q, isChecked) {
+            if (!isChecked) {
+                if (q.type === "single" || q.type === "tf") {
+                    questionCard.querySelectorAll("[data-opt]").forEach((btn) => {
+                        btn.addEventListener("click", () => {
+                            userAnswers[q.id] = Number(btn.dataset.opt);
+                            renderCurrentQuestion();
+                        });
+                    });
+                } else if (q.type === "multi") {
+                    questionCard.querySelectorAll("[data-opt]").forEach((btn) => {
+                        btn.addEventListener("click", () => {
+                            const idx = Number(btn.dataset.opt);
+                            const prev = Array.isArray(userAnswers[q.id]) ? [...userAnswers[q.id]] : [];
+                            const pos = prev.indexOf(idx);
+                            if (pos >= 0) prev.splice(pos, 1);
+                            else prev.push(idx);
+                            userAnswers[q.id] = prev;
+                            renderCurrentQuestion();
+                        });
+                    });
+                } else if (q.type === "numeric") {
+                    const input = document.getElementById("numericInput");
+                    const checkBtn = document.getElementById("checkBtn");
+                    input.addEventListener("input", () => {
+                        userAnswers[q.id] = input.value;
+                        if (checkBtn) checkBtn.disabled = !hasAnswer(q);
+                        updateHeaderAndNav();
+                    });
+                    input.addEventListener("keydown", (e) => {
+                        if (e.key === "Enter" && hasAnswer(q)) {
+                            checkCurrentQuestion();
+                        }
+                    });
+                } else if (q.type === "match") {
+                    questionCard.querySelectorAll("[data-match-left]").forEach((btn) => {
+                        btn.addEventListener("click", () => {
+                            const idx = Number(btn.dataset.matchLeft);
+                            selectedMatchLeft = selectedMatchLeft === idx ? null : idx;
+                            renderCurrentQuestion();
+                        });
+                    });
+
+                    questionCard.querySelectorAll("[data-match-right]").forEach((btn) => {
+                        btn.addEventListener("click", () => {
+                            const rightId = btn.dataset.matchRight;
+                            const mapping = { ...(userAnswers[q.id] || {}) };
+
+                            // Jeśli nie zaznaczono lewego, wybierz pierwszy wolny z lewej
+                            let targetLeft = selectedMatchLeft;
+                            if (targetLeft === null) {
+                                const firstFree = q.pairs.findIndex((_, i) => !mapping[i]);
+                                if (firstFree === -1) return;
+                                targetLeft = firstFree;
+                            }
+
+                            // Usuń poprzednie powiązanie tego samego prawego elementu
+                            Object.keys(mapping).forEach((k) => {
+                                if (mapping[k] === rightId) delete mapping[k];
+                            });
+
+                            mapping[targetLeft] = rightId;
+                            userAnswers[q.id] = mapping;
+
+                            // Automatycznie zaznacz kolejny niesparowany element po lewej
+                            const nextFree = q.pairs.findIndex((_, i) => !mapping[i]);
+                            selectedMatchLeft = nextFree === -1 ? null : nextFree;
+                            renderCurrentQuestion();
+                        });
+                    });
+
+                    const clearBtn = document.getElementById("clearMatchBtn");
+                    if (clearBtn) {
+                        clearBtn.addEventListener("click", () => {
+                            userAnswers[q.id] = {};
+                            selectedMatchLeft = 0;
+                            renderCurrentQuestion();
+                        });
+                    }
+                }
+            }
+
+            const prevBtn = document.getElementById("prevBtn");
+            if (prevBtn) {
+                prevBtn.addEventListener("click", () => {
+                    if (currentIdx > 0) {
+                        currentIdx--;
+                        selectedMatchLeft = null;
+                        renderCurrentQuestion();
+                    }
+                });
+            }
+
+            const nextBtn = document.getElementById("nextBtn");
+            if (nextBtn) {
+                nextBtn.addEventListener("click", () => {
+                    if (currentIdx < questions.length - 1) {
+                        currentIdx++;
+                        selectedMatchLeft = null;
+                        renderCurrentQuestion();
+                    }
+                });
+            }
+
+            const checkBtn = document.getElementById("checkBtn");
+            if (checkBtn) {
+                checkBtn.addEventListener("click", checkCurrentQuestion);
+            }
+
+            const finishBtn = document.getElementById("finishBtn");
+            if (finishBtn) {
+                finishBtn.addEventListener("click", finishQuiz);
+            }
+        }
+
+        function checkCurrentQuestion() {
+            const q = questions[currentIdx];
+            if (checkedState[q.id]) return;
+            checkedState[q.id] = true;
+            evalResults[q.id] = evaluateQuestion(q);
+            renderCurrentQuestion();
+        }
+
+        /* =========================================================
+           PODSUMOWANIE WYNIKU I PRZEGLĄD ODPOWIEDZI
+           ========================================================= */
+        function formatUserAnswer(q) {
+            const ans = userAnswers[q.id];
+            if (!hasAnswer(q)) return "<em>Brak odpowiedzi</em>";
+
+            if (q.type === "single" || q.type === "tf") {
+                return q.options[ans];
+            }
+            if (q.type === "multi") {
+                return [...ans].sort((a, b) => a - b).map((i) => q.options[i]).join("<br>");
+            }
+            if (q.type === "numeric") {
+                return `<code>${String(ans).replace(/</g, "&lt;")}</code>`;
+            }
+            if (q.type === "match") {
+                return q.pairs.map((p, idx) => {
+                    const chosenObj = q.pairs.find((x) => x.id === ans[idx]);
+                    return `${p.left} → ${chosenObj ? chosenObj.right : "—"}`;
+                }).join("<br>");
+            }
+            return "—";
+        }
+
+        function formatCorrectAnswer(q) {
+            if (q.type === "single" || q.type === "tf") {
+                return q.options[q.correct];
+            }
+            if (q.type === "multi") {
+                return q.correct.map((i) => q.options[i]).join("<br>");
+            }
+            if (q.type === "numeric") {
+                return q.correctDisplay;
+            }
+            if (q.type === "match") {
+                return q.pairs.map((p) => `${p.left} → ${p.right}`).join("<br>");
+            }
+            return "—";
+        }
+
+        function finishQuiz() {
+            // Automatycznie sprawdź wszystkie jeszcze niesprawdzone pytania
+            questions.forEach((q) => {
+                if (!checkedState[q.id]) {
+                    checkedState[q.id] = true;
+                    evalResults[q.id] = evaluateQuestion(q);
+                }
+            });
+
+            isFinished = true;
+            stopTimer();
+            updateHeaderAndNav();
+
+            const total = questions.length;
+            const correct = getScore();
+            const wrong = total - correct;
+            const pct = Math.round((correct / total) * 100);
+
+            let title = "Warto powtórzyć materiał";
+            let subtitle = "Przejrzyj poniższe wyjaśnienia i spróbuj ponownie — większość błędów w probabilistyce wynika z kilku kluczowych pułapek.";
+            if (pct >= 90) {
+                title = "Znakomity wynik!";
+                subtitle = "Masz bardzo solidne opanowanie fundamentów rachunku prawdopodobieństwa, rozkładów i twierdzeń granicznych.";
+            } else if (pct >= 75) {
+                title = "Bardzo dobry wynik!";
+                subtitle = "Świetnie radzisz sobie z teorią i obliczeniami. Rzuć okiem na nieliczne brakujące punkty poniżej.";
+            } else if (pct >= 50) {
+                title = "Dobry poziom bazowy";
+                subtitle = "Większość zagadnień masz opanowaną. Wyjaśnienia poniżej pomogą domknąć trudniejsze tematy.";
+            }
+
+            document.getElementById("summaryTitle").textContent = title;
+            document.getElementById("summarySubtitle").textContent = subtitle;
+            document.getElementById("summaryPct").textContent = `${pct}%`;
+            document.getElementById("summaryRatio").textContent = `${correct} / ${total}`;
+            document.getElementById("sumCorrect").textContent = String(correct);
+            document.getElementById("sumWrong").textContent = String(wrong);
+            document.getElementById("sumTime").textContent = formatTime(elapsedSeconds);
+
+            quizView.classList.add("hidden");
+            summaryView.classList.remove("hidden");
+
+            const ring = document.getElementById("scoreRing");
+            const circumference = 2 * Math.PI * 66;
+            ring.style.strokeDashoffset = String(circumference);
+            requestAnimationFrame(() => {
+                ring.style.strokeDashoffset = String(circumference * (1 - pct / 100));
+            });
+
+            const reviewList = document.getElementById("reviewList");
+            reviewList.innerHTML = questions.map((q, idx) => {
+                const ok = Boolean(evalResults[q.id]);
+                return `
+                    <article class="review-item ${ok ? "ok" : "err"}">
+                        <div class="review-head">
+                            <span class="badge badge-topic">${idx + 1}. ${q.topic} · ${TYPE_LABELS[q.type]}</span>
+                            <span class="badge ${ok ? "badge-ok" : "badge-err"}">${ok ? "Poprawnie (+1)" : "Błędnie (0)"}</span>
+                        </div>
+                        <p class="review-q">${q.prompt}</p>
+                        <div class="review-answers">
+                            <div class="ans-box">
+                                <span>Twoja odpowiedź</span>
+                                ${formatUserAnswer(q)}
+                            </div>
+                            <div class="ans-box">
+                                <span>Poprawna odpowiedź</span>
+                                ${formatCorrectAnswer(q)}
+                            </div>
+                        </div>
+                        <p class="review-exp"><strong>Wyjaśnienie:</strong> ${q.explanation}</p>
+                    </article>
+                `;
+            }).join("");
+
+            renderMath(summaryView);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        /* =========================================================
+           TIMER, RESTART I MOTYW
+           ========================================================= */
+        function startTimer() {
+            stopTimer();
+            elapsedSeconds = 0;
+            timerDisplay.textContent = "00:00";
+            timerInterval = setInterval(() => {
+                elapsedSeconds++;
+                timerDisplay.textContent = formatTime(elapsedSeconds);
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval !== null) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function startQuiz() {
+            questions = shuffleCheck.checked ? shuffleArray(QUESTION_BANK) : [...QUESTION_BANK];
+            currentIdx = 0;
+            userAnswers = {};
+            checkedState = {};
+            evalResults = {};
+            matchRightOrders = {};
+            selectedMatchLeft = null;
+            isFinished = false;
+
+            questions.forEach((q) => {
+                if (q.type === "match") {
+                    matchRightOrders[q.id] = shuffleArray(q.pairs.map((p) => ({ id: p.id, right: p.right })));
+                }
+            });
+
+            summaryView.classList.add("hidden");
+            quizView.classList.remove("hidden");
+
+            startTimer();
+            renderCurrentQuestion();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        document.getElementById("restartTopBtn").addEventListener("click", startQuiz);
+        document.getElementById("restartSummaryBtn").addEventListener("click", startQuiz);
+
+        const themeToggle = document.getElementById("themeToggle");
+        themeToggle.addEventListener("click", () => {
+            const root = document.documentElement;
+            const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            root.setAttribute("data-theme", next);
+            themeToggle.textContent = next === "dark" ? "☀️" : "🌙";
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderMath(document.querySelector(".topbar"));
+            startQuiz();
+        });
+    </script>
+</body>
+</html>
